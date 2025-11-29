@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8"/>
+  <title>شات بوت ذكي</title>
+  <style>
+    body { font-family: Tahoma; padding: 20px; background: #f7f7f7; direction: rtl; }
+    #log { height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; background: #fff; }
+    input { width: 70%; padding: 8px; margin-top: 10px; }
+    button { padding: 10px 20px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>شات بوت</h2>
+  <div id="log"></div>
+
+  <input id="msg" placeholder="اكتب رسالتك هنا...">
+  <button id="send">إرسال</button>
+
+  <script>
+    const log = document.getElementById('log');
+
+    function add(text){
+      log.innerHTML += "<p>" + text + "</p>";
+      log.scrollTop = log.scrollHeight;
+    }
+
+    document.getElementById('send').onclick = async () => {
+      const q = document.getElementById('msg').value;
+      if(!q) return;
+      add("أنت: " + q);
+
+      try {
+        const res = await fetch("https://api.chateverywhere.net/v1/chat", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({message: q})
+        });
+
+        const data = await res.json();
+        add("بوت: " + data.reply);
+
+      } catch (e) {
+        add("حدث خطأ: " + e.message);
+      }
+
+      document.getElementById('msg').value = "";
+    };
+  </script>
+</body>
+</html>
